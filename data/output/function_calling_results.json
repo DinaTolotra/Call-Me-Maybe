@@ -30,20 +30,6 @@
         }
     },
     {
-        "prompt": "Reverse the string 'hello'",
-        "name": "fn_reverse_string",
-        "parameters": {
-            "s": "hello"
-        }
-    },
-    {
-        "prompt": "Reverse the string 'world'",
-        "name": "fn_reverse_string",
-        "parameters": {
-            "s": "world"
-        }
-    },
-    {
         "prompt": "What is the square root of 16?",
         "name": "fn_get_square_root",
         "parameters": {

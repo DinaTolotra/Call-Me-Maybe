@@ -129,7 +129,7 @@ def run_request(
 
 def main() -> int:
     try:
-        input_file, output_file, fn_def_file = parse(argv)
+        input_file, output_file, fn_def_file, model_name = parse(argv)
     except ValueError as error:
         logging.print_error("Invalid command line", error)
         logging.print_usage(usage())
@@ -159,7 +159,7 @@ def main() -> int:
         return 2
 
     try:
-        model = Model()
+        model = Model(model_name)
     except Exception as error:
         logging.print_error("Could not initialize the model", error)
         return 1
@@ -174,11 +174,11 @@ def main() -> int:
             result = run_request(model, request, fn_list, template_dict)
             elapsed = perf_counter() - start
             total_duration += elapsed
-            logging.print_request_duration(index, elapsed)
             if result.name is None:
+                logging.print_request_duration(index, elapsed)
                 skipped += 1
                 continue
-            logging.print_result(result)
+            logging.print_result(result, elapsed)
             result_list.append(result)
         except Exception as error:
             elapsed = perf_counter() - start
@@ -200,7 +200,12 @@ def main() -> int:
 
 if __name__ == "__main__":
     start = perf_counter()
-    exit_code = main()
+    exit_code = 0
+    try:
+        exit_code = main()
+    except KeyboardInterrupt:
+        print("Error: stopped by user")
+        exit_code = 1
     duration = perf_counter() - start
     logging.print_program_duration(duration)
     raise SystemExit(exit_code)

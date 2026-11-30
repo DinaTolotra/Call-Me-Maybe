@@ -1,16 +1,18 @@
 def usage() -> str:
     return " ".join((
         "Usage: uv run python -m src",
-        "[-functions_definition <function_definition_file>]",
-        "[-input <input_file>] [-output <output_file>]"
+        "[--functions_definition <function_definition_file>]",
+        "[--input <input_file>] [-output <output_file>]",
+        "[--model <model>]"
     ))
 
 
-def parse(argv: list[str]) -> tuple[str, str, str]:
+def parse(argv: list[str]) -> tuple[str, str, str, str]:
     data: dict[str, str] = {
         "--input": "data/input/function_calling_tests.json",
         "--output": "data/output/function_calling_results.json",
-        "--functions_definition": "data/input/functions_definition.json"
+        "--functions_definition": "data/input/functions_definition.json",
+        "--model": "Qwen/Qwen3-0.6B"
     }
     argv = argv[1:].copy()
 
@@ -21,4 +23,9 @@ def parse(argv: list[str]) -> tuple[str, str, str]:
         if not argv:
             raise ValueError(f"Missing value for option: {option}")
         data[option] = argv.pop(0)
-    return (data["--input"], data["--output"], data["--functions_definition"])
+    return (
+        data["--input"],
+        data["--output"],
+        data["--functions_definition"],
+        data["--model"]
+    )

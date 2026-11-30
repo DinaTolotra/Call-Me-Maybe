@@ -3,10 +3,9 @@ export HF_HOME=.hf_cache
 export HF_HUB_OFFLINE=0
 export PYTHONPATH=.
 
-FN_DEF_FILE :=
-INPUT_FILE :=
-OUTPUT_FILE :=
-ARG := --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE)
+FN_DEF_FILE ?= ./data/input/functions_definition.json
+INPUT_FILE ?= ./data/input/function_calling_tests.json
+OUTPUT_FILE ?= ./data/output/function_calling_results.json
 
 install:
 	@echo " + Installing dependencies..."
@@ -24,11 +23,11 @@ refresh: .venv
 run:
 	@echo " + Launching the project..."
 	@echo "   - Initializing env var"
-	@uv run python3.13 -m src $(ARG)
+	@uv run python -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE)
 
 debug:
 	@echo " + Debugging the project..."
-	@uv run python3.13 -m pdb -m src $(ARG)
+	@uv run python -m pdb -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE)
 
 clean:
 	@echo " + Cleaning the project..."

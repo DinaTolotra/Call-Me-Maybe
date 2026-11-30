@@ -22,8 +22,8 @@ def print_usage(message: str) -> None:
     print(message, file=stderr)
 
 
-def print_result(result: Result) -> None:
-    print("\nResult")
+def print_result(result: Result, duration: float) -> None:
+    print(f"\nResult in {duration:.2f}s")
     print(f"  Request:  {_format_value(result.prompt)}")
     print(f"  Function: {_format_value(result.name)}")
     for arg_name, arg_val in result.parameters.items():
