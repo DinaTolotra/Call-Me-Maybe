@@ -14,7 +14,6 @@ wheels/
 
 # Data
 data/output
-data/prompt
 
 # 42 Curriculum specific
 en.subject.pdf
