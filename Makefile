@@ -16,7 +16,7 @@ install:
 	@echo "   - Installing dependencies"
 	@uv -n sync
 
-refresh: .venv
+refresh: "$$UV_PROJECT_ENVIRONMENT"
 	@echo " + Refreshing dependencies..."
 	@uv -n sync
 
@@ -28,6 +28,10 @@ run:
 debug:
 	@echo " + Debugging the project..."
 	@uv run python -m pdb -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE)
+
+bonus:
+	@echo " + Launching the project with the bonus part..."
+	@uv run python -m pdb -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE) --model 
 
 clean:
 	@echo " + Cleaning the project..."
@@ -44,19 +48,19 @@ clean:
 
 fclean: clean
 	@echo " + Full cleaning..."
-	@rm -rf .venv
-	@rm -rf .hf_cache
+	@rm -rf "$$UV_PROJECT_ENVIRONMENT"
+	@rm -rf "$$HF_HOME"
 
 lint:
 	@echo " + Checking norme..."
-	@uv run python -m flake8 . --exclude=.venv,llm_sdk
+	@uv run python -m flake8 . --exclude="$$UV_PROJECT_ENVIRONMENT",llm_sdk
 	@echo " + Checking type hint..."
 	@uv run python -m mypy src --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --explicit-package-bases
 
 lint-strict:
 	@echo " + Checking norme..."
-	@uv run python -m flake8 . --exclude=.venv,llm_sdk
+	@uv run python -m flake8 . --exclude="$$UV_PROJECT_ENVIRONMENT",llm_sdk
 	@echo " + Checking type hint..."
 	@uv run python -m mypy src --strict --explicit-package-bases
 
-.PHONY: install rehresh run debug clean fclean lint lint-strict
+.PHONY: install rehresh run debug bonus clean fclean lint lint-strict

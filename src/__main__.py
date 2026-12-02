@@ -89,14 +89,17 @@ def extract_argument(
             grammar.consume(token)
         if not grammar.has_ended:
             raise RuntimeError(
-                f"Argument extraction exceeded the {grammar.max_tokens}-token limit"
+                "Argument extraction exceeded"
+                f" the {grammar.max_tokens}-token limit"
             )
         val = utils.clean(model.decode(grammar.result))
         if fn.parameters[arg]["type"] == "number":
             val = float(val)
         elif fn.parameters[arg]["type"] == "boolean":
             if val not in ("true", "false"):
-                raise ValueError("Boolean extraction produced an invalid literal")
+                raise ValueError(
+                    "Boolean extraction produced an invalid literal"
+                )
             val = val == "true"
         arg_val[arg] = val
     return arg_val
@@ -135,12 +138,16 @@ def main() -> int:
         logging.print_usage(usage())
         return 2
 
-    logging.print_arg(fn_def_file, input_file, output_file)
+    logging.print_arg(fn_def_file, input_file, output_file, model_name)
     if not utils.check_input_file(fn_def_file, input_file):
-        logging.print_error("Function definitions or request input is unreadable")
+        logging.print_error(
+            "Function definitions or request input is unreadable"
+        )
         return 2
     if not utils.check_output_file(output_file, (fn_def_file, input_file)):
-        logging.print_error("Output path is not writable or conflicts with an input")
+        logging.print_error(
+            "Output path is not writable or conflicts with an input"
+        )
         return 2
 
     try:
@@ -155,7 +162,9 @@ def main() -> int:
         logging.print_error("Prompt template is missing required entries")
         return 2
     if not fn_list or not request_list:
-        logging.print_error("Function definitions and requests must not be empty")
+        logging.print_error(
+            "Function definitions and requests must not be empty"
+        )
         return 2
 
     try:

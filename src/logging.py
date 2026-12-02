@@ -30,11 +30,17 @@ def print_result(result: Result, duration: float) -> None:
         print(f"  Argument: {_format_value(arg_name)} = {_format_value(arg_val)}")
 
 
-def print_arg(fn_def_file: str, input_file: str, output_file: str) -> None:
+def print_arg(
+        fn_def_file: str,
+        input_file: str,
+        output_file: str,
+        model_name: str
+        ) -> None:
     print("Input / Output")
     print(f"  Definitions: {_format_value(fn_def_file)}")
     print(f"  Requests:    {_format_value(input_file)}")
     print(f"  Results:     {_format_value(output_file)}")
+    print(f"  Model:       {_format_value(model_name)}")
 
 
 def print_request_duration(index: int, duration: float) -> None:
