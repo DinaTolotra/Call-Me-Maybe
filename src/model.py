@@ -1,3 +1,5 @@
+"""Validated Pydantic models and JSON persistence helpers."""
+
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated, Any, Literal, Optional
@@ -8,6 +10,7 @@ MAX_JSON_BYTES = 2_000_000
 
 
 def _read_json(file: str, adapter: pd.TypeAdapter[Any]) -> Any:
+    """Read and validate a size-limited JSON file with a Pydantic adapter."""
     with open(file, mode="rb") as source:
         content = source.read(MAX_JSON_BYTES + 1)
     if len(content) > MAX_JSON_BYTES:
@@ -16,6 +19,8 @@ def _read_json(file: str, adapter: pd.TypeAdapter[Any]) -> Any:
 
 
 class FnDef(pd.BaseModel):
+    """Validated description of a callable function and its parameters."""
+
     model_config = pd.ConfigDict(extra="forbid", strict=True)
 
     name: Annotated[
@@ -44,6 +49,7 @@ class FnDef(pd.BaseModel):
     ]
 
     def __str__(self) -> str:
+        """Return a concise human-readable function signature."""
         param = ", ".join([
             f"{self.parameters[name]['type']} '{name}'"
             for name in self.parameters
@@ -52,6 +58,7 @@ class FnDef(pd.BaseModel):
 
     @staticmethod
     def parse_json(file: str) -> list["FnDef"]:
+        """Load and validate a list of function definitions from JSON."""
         adapter: pd.TypeAdapter[list[FnDef]] = pd.TypeAdapter(
             Annotated[list[FnDef], pd.Field(max_length=256)]
         )
@@ -59,12 +66,15 @@ class FnDef(pd.BaseModel):
 
 
 class Prompt(pd.BaseModel):
+    """Validated natural-language request prompt."""
+
     model_config = pd.ConfigDict(extra="forbid", strict=True)
 
     prompt: Annotated[str, pd.Field(min_length=1, max_length=16_384)]
 
     @staticmethod
     def parse_json(file: str) -> list["Prompt"]:
+        """Load and validate a list of prompts from JSON."""
         adapter: pd.TypeAdapter[list[Prompt]] = pd.TypeAdapter(
             Annotated[list[Prompt], pd.Field(max_length=1000)]
         )
@@ -72,6 +82,8 @@ class Prompt(pd.BaseModel):
 
 
 class Template(pd.BaseModel):
+    """Named prompt template used to construct model instructions."""
+
     model_config = pd.ConfigDict(extra="forbid", strict=True)
 
     name: Annotated[str, pd.Field(min_length=1)]
@@ -79,6 +91,7 @@ class Template(pd.BaseModel):
 
     @staticmethod
     def parse_json(file: str) -> dict[str, "Template"]:
+        """Load and validate a mapping of named templates from JSON."""
         adapter: pd.TypeAdapter[dict[str, Template]] = pd.TypeAdapter(
             Annotated[dict[str, Template], pd.Field(max_length=32)]
         )
@@ -86,6 +99,8 @@ class Template(pd.BaseModel):
 
 
 class Result(pd.BaseModel):
+    """Resolved function name and extracted argument values for a prompt."""
+
     model_config = pd.ConfigDict(extra="forbid", strict=True)
 
     prompt: Annotated[str, pd.Field(min_length=1)]
@@ -96,10 +111,12 @@ class Result(pd.BaseModel):
     parameters: Annotated[dict[str, str | float | bool], pd.Field()]
 
     def add_parameter(self, name: str, value: str | float | bool) -> None:
+        """Add or replace an extracted parameter in the result."""
         self.parameters[name] = value
 
     @staticmethod
     def save_list(result_list: list["Result"], file: str) -> None:
+        """Atomically save a result list as formatted JSON."""
         adapter = pd.TypeAdapter(list[Result])
         payload = adapter.dump_json(result_list, indent=4)
         destination = Path(file)

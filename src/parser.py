@@ -1,4 +1,8 @@
+"""Command-line usage text and option parsing for the application."""
+
+
 def usage() -> str:
+    """Return the command-line usage summary."""
     return " ".join((
         "Usage: uv run python -m src",
         "[--functions_definition <function_definition_file>]",
@@ -8,6 +12,7 @@ def usage() -> str:
 
 
 def parse(argv: list[str]) -> tuple[str, str, str, str]:
+    """Parse input, output, function-definition, and model arguments."""
     data: dict[str, str] = {
         "--input": "data/input/function_calling_tests.json",
         "--output": "data/output/function_calling_results.json",

@@ -1,3 +1,5 @@
+"""Numerical helpers and file and text validation utilities."""
+
 from pathlib import Path
 from os import access, R_OK, W_OK, X_OK
 from typing import Generator, Any
@@ -6,6 +8,7 @@ import numpy as np
 
 
 def softmax(logits: list[float]) -> list[float]:
+    """Convert logits into numerically stable probabilities."""
     if len(logits) == 0:
         return []
     np_logits = np.array(logits)
@@ -14,6 +17,7 @@ def softmax(logits: list[float]) -> list[float]:
 
 
 def index_sort(iterable: list[float], count: int) -> list[tuple[int, float]]:
+    """Return the indices and values of the highest probabilities."""
     res: list[tuple[int, float]] = []
     working = iterable.copy()
     limit = min(count, len(working))
@@ -22,8 +26,8 @@ def index_sort(iterable: list[float], count: int) -> list[tuple[int, float]]:
         max_index: int = -1
         for i, value in enumerate(working):
             if value > max_value:
-                max_value = value
-                max_index = i
+                max_value: float = value
+                max_index: int = i
         if max_index == -1:
             break
         res.append((max_index, max_value))
@@ -32,6 +36,7 @@ def index_sort(iterable: list[float], count: int) -> list[tuple[int, float]]:
 
 
 def filter_proba(proba: list[float], allowed: set[int]) -> list[float]:
+    """Zero all probabilities outside an allowed token-ID set."""
     res: list[float] = []
     for i in range(len(proba)):
         val = proba[i]
@@ -45,11 +50,13 @@ def batched(
         iterable: list[Any],
         batch_size: int
         ) -> Generator[list[Any], None, None]:
+    """Yield successive fixed-size batches from a list."""
     for i in range(0, len(iterable), batch_size):
         yield iterable[i:min(len(iterable), i + batch_size)]
 
 
 def check_input_file(fn_def_file: str, input_file: str) -> bool:
+    """Check that both input files exist and are readable."""
     return (
         Path(fn_def_file).is_file() and
         Path(input_file).is_file() and
@@ -61,6 +68,7 @@ def check_output_file(
         output_file: str,
         protected_files: tuple[str, ...] = ()
         ) -> bool:
+    """Check that the output is writable and avoids protected files."""
     try:
         path = Path(output_file)
         if not output_file or path.is_symlink() or path.is_dir():
@@ -81,6 +89,7 @@ def check_output_file(
 
 
 def clean(s: str) -> str:
+    """Remove extracted delimiters and normalize whitespace and escapes."""
     s = s.removesuffix(";")
     s = s.removeprefix('"')
     s = s.removesuffix('"')

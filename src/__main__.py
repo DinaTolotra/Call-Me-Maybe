@@ -1,3 +1,5 @@
+"""Application entry point for constrained function-calling inference."""
+
 from time import perf_counter
 from sys import argv
 
@@ -20,6 +22,7 @@ def get_function_in_batch(
         template: str,
         fn_batch: list[FnDef]
         ) -> FnDef | None:
+    """Select a function from one batch using constrained generation."""
     fn_dict = {fn.name + ";": fn for fn in fn_batch}
     grammar = fct.GrammarFactory.create_fn_name_grammar(model, fn_batch)
     factory = fct.FunctionPromptFactory(template, request, fn_batch)
@@ -43,6 +46,7 @@ def function_name_tournament(
         fn_list: list[FnDef],
         template: Template
         ) -> FnDef | None:
+    """Eliminate function candidates until one final match remains."""
     result = list(fn_list)
     while len(result) > 1:
         temp_result: list[FnDef] = []
@@ -66,6 +70,7 @@ def extract_argument(
         fn: FnDef,
         template: Template
         ) -> dict[str, str | float | bool]:
+    """Extract and convert every declared argument for a selected function."""
     arg_val: dict[str, str | float | bool] = {}
     val: str | float | bool = ""
     for arg in fn.parameters:
@@ -111,6 +116,7 @@ def run_request(
         fn_list: list[FnDef],
         templates: dict[str, Template]
         ) -> Result:
+    """Resolve a request to a function and its extracted arguments."""
     result = Result(
         prompt=request.prompt,
         parameters={},
@@ -131,6 +137,7 @@ def run_request(
 
 
 def main() -> int:
+    """Configure paths and model, process requests, and save results."""
     try:
         input_file, output_file, fn_def_file, model_name = parse(argv)
     except ValueError as error:

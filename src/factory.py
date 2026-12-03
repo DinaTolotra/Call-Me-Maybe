@@ -1,3 +1,5 @@
+"""Factories for token grammars and prompt construction."""
+
 from string import digits
 from functools import cache
 from typing import Literal
@@ -22,12 +24,15 @@ state = {
 
 
 class TransitionTableFactory:
+    """Factory for creating transition tables for FSMs."""
+
     @classmethod
     def create_fn_name_table(
             cls,
             model: Model,
             fn_list: list[FnDef]
             ) -> fsm.TransitionTable:
+        """Create transition table for function names."""
         table = fsm.TransitionTable()
         fn_name_token: list[int] = []
         fn_list.append(FnDef(
@@ -54,6 +59,7 @@ class TransitionTableFactory:
     @classmethod
     @cache
     def create_number_table(cls, model: Model) -> fsm.TransitionTable:
+        """Create transition table for numbers."""
         table = fsm.TransitionTable()
         digit_token: list[int] = []
         for d in digits:
@@ -110,6 +116,7 @@ class TransitionTableFactory:
     @classmethod
     @cache
     def create_string_table(cls, model: Model) -> fsm.TransitionTable:
+        """Create transition table for strings."""
         table = fsm.TransitionTable()
         non_quote_token: list[int] = []
         if model.vocab_size == 0:
@@ -138,6 +145,7 @@ class TransitionTableFactory:
     @classmethod
     @cache
     def create_boolean_table(cls, model: Model) -> fsm.TransitionTable:
+        """Create transition table for boolean values."""
         table = fsm.TransitionTable()
         seq: set[int] = set()
         for literal in ["true", "false"]:
@@ -156,12 +164,15 @@ class TransitionTableFactory:
 
 
 class GrammarFactory:
+    """Factory for creating grammars for FSMs."""
+
     @classmethod
     def create_fn_name_grammar(
             cls,
             model: Model,
             fn_list: list[FnDef]
             ) -> fsm.Grammar:
+        """Create grammar for function names."""
         return fsm.Grammar(
             TransitionTableFactory.create_fn_name_table(model, fn_list),
             state["generating"], state["stoping"]
@@ -169,6 +180,7 @@ class GrammarFactory:
 
     @classmethod
     def create_number_grammar(cls, model: Model) -> fsm.Grammar:
+        """Create grammar for numbers."""
         return fsm.Grammar(
             TransitionTableFactory.create_number_table(model),
             state["generating"], state["stoping"]
@@ -176,6 +188,7 @@ class GrammarFactory:
 
     @classmethod
     def create_string_grammar(cls, model: Model) -> fsm.Grammar:
+        """Create grammar for strings."""
         return fsm.Grammar(
             TransitionTableFactory.create_string_table(model),
             state["opening_quote"], state["closing_quote"]
@@ -183,6 +196,7 @@ class GrammarFactory:
 
     @classmethod
     def create_boolean_grammar(cls, model: Model) -> fsm.Grammar:
+        """Create grammar for boolean values."""
         return fsm.Grammar(
             TransitionTableFactory.create_boolean_table(model),
             state["generating"], state["boolean_end"]
@@ -190,6 +204,8 @@ class GrammarFactory:
 
 
 class ArgExtractionPromptFactory:
+    """Factory for creating argument extraction prompts."""
+
     def __init__(
             self,
             template: str, *,
@@ -206,6 +222,7 @@ class ArgExtractionPromptFactory:
                 ]
             ]
             ) -> None:
+        """Initialize context used to render an argument extraction prompt."""
         self._template = template
         self.fn_name = fn_name
         self.description = description
@@ -220,6 +237,7 @@ class ArgExtractionPromptFactory:
 
     @property
     def prompt(self) -> str:
+        """Construct the prompt string."""
         try:
             return self._template.replace(
                 "{fn_name}", self.fn_name
@@ -241,12 +259,15 @@ class ArgExtractionPromptFactory:
 
 
 class FunctionPromptFactory:
+    """Factory for creating function prompts."""
+
     def __init__(
             self,
             template: str,
             instruction: str,
             fn_list: list[FnDef]
             ) -> None:
+        """Initialize a function-list prompt factory."""
         self._template = template
         self.instruction = instruction
         self.fn_list_str = "\n".join([
@@ -255,6 +276,7 @@ class FunctionPromptFactory:
 
     @property
     def prompt(self) -> str:
+        """Construct a prompt with instructions and available functions."""
         try:
             return self._template.replace(
                 "{instruction}", self.instruction
