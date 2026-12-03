@@ -6,6 +6,10 @@ export PYTHONPATH=.
 FN_DEF_FILE ?= ./data/input/functions_definition.json
 INPUT_FILE ?= ./data/input/function_calling_tests.json
 OUTPUT_FILE ?= ./data/output/function_calling_results.json
+BONUS_MODEL_NAME ?= Qwen/Qwen3.5-0.8B
+BONUS_FN_DEF_FILE ?= ./data/input/functions_definition_extended.json
+BONUS_INPUT_FILE ?= ./data/input/function_calling_extended.json
+BONUS_OUTPUT_FILE ?= ./data/output/function_calling_results.json
 
 install:
 	@echo " + Installing dependencies..."
@@ -23,7 +27,7 @@ refresh: .venv
 run:
 	@echo " + Launching the project..."
 	@echo "   - Initializing env var"
-	@uv run python -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE)
+	@uv run python -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE) 2> log.txt
 
 debug:
 	@echo " + Debugging the project..."
@@ -31,7 +35,7 @@ debug:
 
 bonus:
 	@echo " + Launching the project with the bonus part..."
-	@uv run python -m pdb -m src --input $(INPUT_FILE) --output $(OUTPUT_FILE) --functions_definition $(FN_DEF_FILE) --model 
+	@uv run python -m src --input $(BONUS_INPUT_FILE) --output $(BONUS_OUTPUT_FILE) --functions_definition $(BONUS_FN_DEF_FILE) --model $(BONUS_MODEL_NAME)
 
 clean:
 	@echo " + Cleaning the project..."

@@ -8,12 +8,14 @@ Call Me Maybe converts natural-language requests into structured function calls.
 
 The available functions and their parameter types are supplied at runtime in a JSON definition file. Requests are also read from JSON, allowing the same implementation to work with different function sets and prompts.
 
+**Important:** the project has a **syntactic, not semantic, goal**. It constrains and validates the structure and declared type of generated values; it does not determine whether an extracted value is logically or semantically correct. For example, a number is valid regardless of whether it matches the user's intended result, provided it is generated in the correct numeric form.
+
 ## Features
 
 - Function selection using model logits and constrained token generation.
 - Argument extraction for strings, numbers, and booleans.
 - Pydantic validation for input definitions, prompts, templates, and result objects.
-- A configurable command-line interface for input, function definitions, and output paths.
+- A configurable command-line interface for input, function definitions, output paths, and model selection.
 - A 128-token generation limit per grammar, with incomplete generations reported as request errors.
 
 ## Instructions
@@ -32,7 +34,7 @@ uv sync
 
 ### Run
 
-The intended command is:
+The standard command is:
 
 ```sh
 uv run python -m src \
@@ -41,16 +43,30 @@ uv run python -m src \
 	--output data/output/function_calling_results.json
 ```
 
-With no options, the program is intended to use those same input files and output path by default.
+Use `--model` to select another supported causal language model. The default model is `Qwen/Qwen3-0.6B`; the bonus model option is `Qwen/Qwen3.5-0.8B`:
 
-**Known CLI issue:** The current `src/parser.py` accepts the double-dash options shown above, but its return statement looks up obsolete single-dash keys. As a result, the command currently fails before processing input. This needs to be corrected before the run examples can be verified end to end. The Makefile's `run` target also has an empty `FN_DEF_FILE` value and is not currently a reliable alternative.
+```sh
+uv run python -m src \
+	--functions_definition data/input/functions_definition_extended.json \
+	--input data/input/function_calling_extended.json \
+	--output data/output/function_calling_results.json \
+	--model Qwen/Qwen3.5-0.8B
+```
+
+With no options, the program uses the standard input files, output path, and default Qwen3-0.6B model.
 
 ### Make targets
 
 - `make install` installs Python 3.13 and synchronizes the project environment with `uv`.
+- `make run` uses the standard input and function-definition files with the default model.
+- `make debug` runs the standard configuration through the Python debugger.
+- `make bonus` uses the extended JSON suite and `Qwen/Qwen3.5-0.8B`.
+- `make refresh` synchronizes an existing environment.
 - `make lint` runs flake8 and the configured mypy checks.
 - `make lint-strict` runs flake8 and strict mypy checks.
 - `make clean` removes Python caches and build artifacts.
+
+The Make variables `FN_DEF_FILE`, `INPUT_FILE`, `OUTPUT_FILE`, `BONUS_FN_DEF_FILE`, `BONUS_INPUT_FILE`, `BONUS_OUTPUT_FILE`, and `BONUS_MODEL_NAME` can be overridden on the command line or in the Make environment.
 
 ## Input and Output
 
@@ -97,13 +113,28 @@ The output object is serialized as JSON after extraction; the model is not asked
 - Pydantic models reject malformed or unexpected input fields and constrain collection sizes.
 - Separate grammars keep value-generation rules local to each supported parameter type.
 - The output is written through a temporary file before replacement to avoid leaving a partially written result file.
-- `Small_LLM_Model` is wrapped by `src/llm_model.py`; the default model is Qwen/Qwen3-0.6B.
+- `Small_LLM_Model` is wrapped by `src/llm_model.py`. The default model is `Qwen/Qwen3-0.6B`, and `--model` allows another Hugging Face causal-LM name to be supplied; `Qwen/Qwen3.5-0.8B` is the bonus-model option.
 
 ## Performance and Reliability
 
-No accuracy or end-to-end latency benchmark has been recorded, so the assignment's 90% accuracy and five-minute targets are not yet demonstrated. Generation makes a model inference for each token and reprocesses the prompt plus generated prefix; there is no KV-cache or batching optimization in the application code.
+No accuracy or end-to-end latency benchmark has been recorded, so the assignment's 90% accuracy and five-minute targets have not been demonstrated across environments. Generation makes a model inference for each token and reprocesses the prompt plus generated prefix; there is no KV-cache or model-batch inference optimization in the application code.
 
-Pydantic serialization ensures the output file is valid JSON when writing succeeds. This does not guarantee that function selection or argument extraction is semantically correct. In particular, function-name constraints currently combine candidate token IDs rather than tracking each candidate name's full token path, and string generation does not escape JSON special characters. The CLI issue above also prevents end-to-end verification until fixed.
+Function-name selection uses an explicit tournament strategy with batches of up to three definitions. This candidate batching is a prompt-selection strategy, not model-batch inference: the model tests each batch independently, and only functions selected from a batch advance to the next round. This limits the number of candidate descriptions in each prompt and repeatedly narrows the candidate list until one function remains or no match is found. Argument extraction is performed one parameter at a time.
+
+Pydantic serialization ensures the output file is valid JSON when writing succeeds. This does not guarantee that function selection or argument extraction is semantically correct. In particular, function-name constraints currently combine candidate token IDs rather than tracking each candidate name's full token path, and string generation does not escape JSON special characters.
+
+The project has a **syntactic, not semantic, goal**: it verifies and constrains the shape and declared type of a function call, but it does not verify whether an extracted value is logically or semantically correct. For example, if an argument is declared as a number, extracting `999` is accepted syntactically because it is numeric; it is not checked against the user's intent or against domain-specific meaning. The value of a string, number, or boolean may therefore differ from the user's implied answer while still satisfying the extraction grammar.
+
+## Comprehensive Input Suite
+
+The checked-in files in `data/input` provide a broad function-calling dataset suite:
+
+- `function_calling_tests.json` contains the standard natural-language requests used for baseline function selection and argument extraction.
+- `function_calling_extended.json` contains the extended request set for additional, more varied calling scenarios.
+- `functions_definition.json` defines the standard set of callable functions, descriptions, parameters, and return types.
+- `functions_definition_extended.json` defines the larger extended function set used by the comprehensive request data.
+
+Together, these files cover arithmetic and string operations, file and filesystem checks, system or environment queries, and varied argument values. They can be used to exercise ambiguous prompts, number formats, boolean decisions, string inputs, unsupported requests, missing matches, and result serialization without hardcoding cases in the Python implementation. These JSON datasets are comprehensive inputs, but the repository does not currently contain a checked-in automated test runner.
 
 ## Challenges
 
@@ -114,13 +145,16 @@ Pydantic serialization ensures the output file is valid JSON when writing succee
 
 ## Testing Strategy
 
-The numeric grammar was checked with a lightweight tokenizer stub for positive and negative integers and decimals, and for malformed forms such as `-.4`, `4.`, and `1..2`. The boolean token paths were similarly checked for complete lowercase literals, incomplete prefixes, and rejected alternatives. These checks are manual and are not currently included as a checked-in automated test suite.
+The numeric grammar was checked with a lightweight tokenizer stub for positive and negative integers and decimals, including malformed forms such as `-.4`, `4.`, and `1..2`. The boolean token paths were similarly checked for complete lowercase literals, incomplete prefixes, and rejected alternatives. These checks are manual; they are not currently included in a checked-in automated test suite.
 
-Before submission, run the lint targets, install dependencies with `uv sync`, verify the CLI after fixing its parser mismatch, and test with the real model and varied function definitions. Include ambiguous prompts, empty and escaped strings, negative and decimal numbers, booleans, malformed inputs, and generation-limit cases.
+Before submission, run `make lint` or `make lint-strict`, install dependencies with `uv sync`, and test the standard and extended JSON suites with the real supported models. Include ambiguous prompts, empty and escaped strings, negative and decimal numbers, booleans, malformed inputs, unsupported functions, and generation-limit cases.
 
 ## Resources
 
 - [Qwen3-0.6B model](https://huggingface.co/Qwen/Qwen3-0.6B)
+- [Qwen3.5-0.8B model](https://huggingface.co/Qwen/Qwen3.5-0.8B)
+- [Hugging Face Transformers](https://huggingface.co/docs/transformers)
+- [Hugging Face Hub](https://huggingface.co/docs/hub)
 - [Pydantic documentation](https://docs.pydantic.dev/)
 - [uv documentation](https://docs.astral.sh/uv/)
 - [Python `json` module](https://docs.python.org/3/library/json.html)
@@ -129,4 +163,4 @@ Before submission, run the lint targets, install dependencies with `uv sync`, ve
 
 ### AI Usage
 
-GitHub Copilot was used in this development session to review the project against the subject and identify implementation issues.
+GitHub Copilot was used in this development session to review the project against the subject and identify implementation issues. It was also used for documentation generation.

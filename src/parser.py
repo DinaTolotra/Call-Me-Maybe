@@ -6,7 +6,7 @@ def usage() -> str:
     return " ".join((
         "Usage: uv run python -m src",
         "[--functions_definition <function_definition_file>]",
-        "[--input <input_file>] [-output <output_file>]",
+        "[--input <input_file>] [--output <output_file>]",
         "[--model <model>]"
     ))
 

@@ -17,3 +17,6 @@ data/output
 
 # 42 Curriculum specific
 en.subject.pdf
+
+# log file
+log.txt
