@@ -31,8 +31,8 @@ class Utils:
             max_index: int = -1
             for i, value in enumerate(working):
                 if value > max_value:
-                    max_value: float = value
-                    max_index: int = i
+                    max_value = value
+                    max_index = i
             if max_index == -1:
                 break
             res.append((max_index, max_value))
