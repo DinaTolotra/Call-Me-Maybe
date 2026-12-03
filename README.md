@@ -43,14 +43,14 @@ uv run python -m src \
 	--output data/output/function_calling_results.json
 ```
 
-Use `--model` to select another supported causal language model. The default model is `Qwen/Qwen3-0.6B`; the bonus model option is `Qwen/Qwen3.5-0.8B`:
+Use `--model` to select another supported causal language model. The default model is `Qwen/Qwen3-0.6B`; the bonus model option is `Qwen/Qwen2.5-0.5B-Instruct`:
 
 ```sh
 uv run python -m src \
 	--functions_definition data/input/functions_definition_extended.json \
 	--input data/input/function_calling_extended.json \
 	--output data/output/function_calling_results.json \
-	--model Qwen/Qwen3.5-0.8B
+	--model Qwen/Qwen2.5-0.5B-Instruct
 ```
 
 With no options, the program uses the standard input files, output path, and default Qwen3-0.6B model.
@@ -60,7 +60,7 @@ With no options, the program uses the standard input files, output path, and def
 - `make install` installs Python 3.13 and synchronizes the project environment with `uv`.
 - `make run` uses the standard input and function-definition files with the default model.
 - `make debug` runs the standard configuration through the Python debugger.
-- `make bonus` uses the extended JSON suite and `Qwen/Qwen3.5-0.8B`.
+- `make bonus` uses the extended JSON suite and `Qwen/Qwen2.5-0.5B-Instruct`.
 - `make refresh` synchronizes an existing environment.
 - `make lint` runs flake8 and the configured mypy checks.
 - `make lint-strict` runs flake8 and strict mypy checks.
@@ -113,7 +113,7 @@ The output object is serialized as JSON after extraction; the model is not asked
 - Pydantic models reject malformed or unexpected input fields and constrain collection sizes.
 - Separate grammars keep value-generation rules local to each supported parameter type.
 - The output is written through a temporary file before replacement to avoid leaving a partially written result file.
-- `Small_LLM_Model` is wrapped by `src/llm_model.py`. The default model is `Qwen/Qwen3-0.6B`, and `--model` allows another Hugging Face causal-LM name to be supplied; `Qwen/Qwen3.5-0.8B` is the bonus-model option.
+- `Small_LLM_Model` is wrapped by `src/llm_model.py`. The default model is `Qwen/Qwen3-0.6B`, and `--model` allows another Hugging Face causal-LM name to be supplied; `Qwen/Qwen2.5-0.5B-Instruct` is the bonus-model option.
 
 ## Performance and Reliability
 
@@ -152,7 +152,7 @@ Before submission, run `make lint` or `make lint-strict`, install dependencies w
 ## Resources
 
 - [Qwen3-0.6B model](https://huggingface.co/Qwen/Qwen3-0.6B)
-- [Qwen3.5-0.8B model](https://huggingface.co/Qwen/Qwen3.5-0.8B)
+- [Qwen2.5-0.5B-Instruct model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers)
 - [Hugging Face Hub](https://huggingface.co/docs/hub)
 - [Pydantic documentation](https://docs.pydantic.dev/)
