@@ -27,7 +27,10 @@ def print_result(result: Result, duration: float) -> None:
     print(f"  Request:  {_format_value(result.prompt)}")
     print(f"  Function: {_format_value(result.name)}")
     for arg_name, arg_val in result.parameters.items():
-        print(f"  Argument: {_format_value(arg_name)} = {_format_value(arg_val)}")
+        print(
+            f"  Argument: {_format_value(arg_name)}"
+            f" = {_format_value(arg_val)}"
+        )
 
 
 def print_arg(

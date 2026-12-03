@@ -1,4 +1,4 @@
-export HF_HUB_DISABLE_PROGRESS_BARS=1
+export HF_HUB_DISABLE_PROGRESS_BARS=0
 export HF_HOME=.hf_cache
 export HF_HUB_OFFLINE=0
 export PYTHONPATH=.
@@ -16,7 +16,7 @@ install:
 	@echo "   - Installing dependencies"
 	@uv -n sync
 
-refresh: "$$UV_PROJECT_ENVIRONMENT"
+refresh: .venv
 	@echo " + Refreshing dependencies..."
 	@uv -n sync
 
@@ -48,18 +48,18 @@ clean:
 
 fclean: clean
 	@echo " + Full cleaning..."
-	@rm -rf "$$UV_PROJECT_ENVIRONMENT"
+	@rm -rf .venv
 	@rm -rf "$$HF_HOME"
 
 lint:
 	@echo " + Checking norme..."
-	@uv run python -m flake8 . --exclude="$$UV_PROJECT_ENVIRONMENT",llm_sdk
+	@uv run python -m flake8 . --exclude=.venv,llm_sdk
 	@echo " + Checking type hint..."
 	@uv run python -m mypy src --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --explicit-package-bases
 
 lint-strict:
 	@echo " + Checking norme..."
-	@uv run python -m flake8 . --exclude="$$UV_PROJECT_ENVIRONMENT",llm_sdk
+	@uv run python -m flake8 . --exclude=.venv,llm_sdk
 	@echo " + Checking type hint..."
 	@uv run python -m mypy src --strict --explicit-package-bases
 

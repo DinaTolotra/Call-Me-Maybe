@@ -52,10 +52,10 @@ class FnDef(pd.BaseModel):
 
     @staticmethod
     def parse_json(file: str) -> list["FnDef"]:
-        adapter = pd.TypeAdapter(
+        adapter: pd.TypeAdapter[list[FnDef]] = pd.TypeAdapter(
             Annotated[list[FnDef], pd.Field(max_length=256)]
         )
-        return _read_json(file, adapter)
+        return list(_read_json(file, adapter))
 
 
 class Prompt(pd.BaseModel):
@@ -65,10 +65,10 @@ class Prompt(pd.BaseModel):
 
     @staticmethod
     def parse_json(file: str) -> list["Prompt"]:
-        adapter = pd.TypeAdapter(
+        adapter: pd.TypeAdapter[list[Prompt]] = pd.TypeAdapter(
             Annotated[list[Prompt], pd.Field(max_length=1000)]
         )
-        return _read_json(file, adapter)
+        return list(_read_json(file, adapter))
 
 
 class Template(pd.BaseModel):
@@ -79,10 +79,10 @@ class Template(pd.BaseModel):
 
     @staticmethod
     def parse_json(file: str) -> dict[str, "Template"]:
-        adapter = pd.TypeAdapter(
+        adapter: pd.TypeAdapter[dict[str, Template]] = pd.TypeAdapter(
             Annotated[dict[str, Template], pd.Field(max_length=32)]
         )
-        return _read_json(file, adapter)
+        return dict(_read_json(file, adapter))
 
 
 class Result(pd.BaseModel):

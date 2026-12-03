@@ -27,7 +27,7 @@
     "prompt": "What are the permissions on /usr/local/bin/script.sh?"
   },
   {
-    "prompt": "Set the permissions of /home/user/run.sh to 493."
+    "prompt": "Set the permissions of /home/user/run.sh to 473."
   },
   {
     "prompt": "Read the contents of /home/user/readme.txt using utf-8 encoding."

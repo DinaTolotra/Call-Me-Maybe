@@ -17,7 +17,6 @@ state = {
     "opening_quote": fsm.State("opening_quote"),
     "closing_quote": fsm.State("closing_quote"),
     "non-quote": fsm.State("non-quote"),
-    "boolean_start": fsm.State("boolean_start"),
     "boolean_end": fsm.State("boolean_end"),
 }
 
@@ -140,27 +139,19 @@ class TransitionTableFactory:
     @cache
     def create_boolean_table(cls, model: Model) -> fsm.TransitionTable:
         table = fsm.TransitionTable()
-        prefix_states: dict[tuple[int, ...], fsm.State] = {}
-        sequences = {
-            tuple(model.encode(literal + ";"))
-            for literal in ("true", "false")
-        }
-        for sequence in sequences:
-            prefix: tuple[int, ...] = ()
-            source = state["boolean_start"]
-            for index, token in enumerate(sequence):
-                prefix += (token,)
-                if index == len(sequence) - 1:
-                    destination = state["boolean_end"]
-                else:
-                    destination = prefix_states.get(prefix)
-                    if destination is None:
-                        destination = fsm.State(
-                            f"boolean_prefix_{len(prefix_states)}"
-                        )
-                        prefix_states[prefix] = destination
-                table.add_transition(source, destination, {token})
-                source = destination
+        seq: set[int] = set()
+        for literal in ["true", "false"]:
+            seq = seq.union(model.encode(literal))
+        table.add_transition(
+            state["generating"],
+            state["generating"],
+            seq
+        )
+        table.add_transition(
+            state["generating"],
+            state["boolean_end"],
+            set(model.encode(";"))
+        )
         return table
 
 
@@ -194,7 +185,7 @@ class GrammarFactory:
     def create_boolean_grammar(cls, model: Model) -> fsm.Grammar:
         return fsm.Grammar(
             TransitionTableFactory.create_boolean_table(model),
-            state["boolean_start"], state["boolean_end"]
+            state["generating"], state["boolean_end"]
         )
 
 
@@ -207,7 +198,13 @@ class ArgExtractionPromptFactory:
             description: str,
             instruction: Prompt,
             arg_val: dict[str, str | float | bool],
-            param_list: dict[str, dict[Literal["type"], Literal["string", "number", "boolean"]]]
+            param_list: dict[
+                str,
+                dict[
+                    Literal["type"],
+                    Literal["string", "number", "boolean"]
+                ]
+            ]
             ) -> None:
         self._template = template
         self.fn_name = fn_name
