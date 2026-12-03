@@ -13,7 +13,7 @@ wheels/
 .hf_cache
 
 # Data
-data/output
+data/output/*.json
 
 # 42 Curriculum specific
 en.subject.pdf
