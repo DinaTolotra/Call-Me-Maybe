@@ -8,9 +8,9 @@ from src.model import Template
 from src.model import Prompt
 from src.model import FnDef
 from src.model import Result
-from src.parser import parse, usage
+from src.parser import Parser
+from src.utils import Utils
 import src.factory as fct
-import src.utils as utils
 import src.logging as logging
 
 BATCH_SIZE = 3
@@ -29,8 +29,8 @@ def get_function_in_batch(
     prompt_token = model.encode(factory.prompt)
     while not grammar.has_ended and not grammar.limit_reached:
         logit = model.infer(prompt_token + grammar.result)
-        proba = utils.filter_proba(utils.softmax(logit), grammar.token)
-        token, _ = utils.index_sort(proba, 1)[0]
+        proba = Utils.filter_proba(Utils.softmax(logit), grammar.token)
+        token, _ = Utils.index_sort(proba, 1)[0]
         grammar.consume(token)
     if not grammar.has_ended:
         raise RuntimeError(
@@ -50,7 +50,7 @@ def function_name_tournament(
     result = list(fn_list)
     while len(result) > 1:
         temp_result: list[FnDef] = []
-        for fn_batch in utils.batched(result, BATCH_SIZE):
+        for fn_batch in Utils.batched(result, BATCH_SIZE):
             fn = get_function_in_batch(
                 model, request.prompt,
                 template.value, fn_batch,
@@ -89,15 +89,15 @@ def extract_argument(
         prompt_token = model.encode(factory.prompt)
         while not grammar.has_ended and not grammar.limit_reached:
             logit = model.infer(prompt_token + grammar.result)
-            proba = utils.filter_proba(utils.softmax(logit), grammar.token)
-            token, _ = utils.index_sort(proba, 1)[0]
+            proba = Utils.filter_proba(Utils.softmax(logit), grammar.token)
+            token, _ = Utils.index_sort(proba, 1)[0]
             grammar.consume(token)
         if not grammar.has_ended:
             raise RuntimeError(
                 "Argument extraction exceeded"
                 f" the {grammar.max_tokens}-token limit"
             )
-        val = utils.clean(model.decode(grammar.result))
+        val = Utils.clean(model.decode(grammar.result))
         if fn.parameters[arg]["type"] == "number":
             val = float(val)
         elif fn.parameters[arg]["type"] == "boolean":
@@ -139,19 +139,19 @@ def run_request(
 def main() -> int:
     """Configure paths and model, process requests, and save results."""
     try:
-        input_file, output_file, fn_def_file, model_name = parse(argv)
+        input_file, output_file, fn_def_file, model_name = Parser.parse(argv)
     except ValueError as error:
         logging.print_error("Invalid command line", error)
-        logging.print_usage(usage())
+        logging.print_usage(Parser.usage())
         return 2
 
     logging.print_arg(fn_def_file, input_file, output_file, model_name)
-    if not utils.check_input_file(fn_def_file, input_file):
+    if not Utils.check_input_file(fn_def_file, input_file):
         logging.print_error(
             "Function definitions or request input is unreadable"
         )
         return 2
-    if not utils.check_output_file(output_file, (fn_def_file, input_file)):
+    if not Utils.check_output_file(output_file, (fn_def_file, input_file)):
         logging.print_error(
             "Output path is not writable or conflicts with an input"
         )
