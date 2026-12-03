@@ -222,6 +222,8 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("Error: stopped by user")
         exit_code = 1
+    if exit_code > 0:
+        print("Stopping the program...")
     duration = perf_counter() - start
     logging.print_program_duration(duration)
     raise SystemExit(exit_code)
