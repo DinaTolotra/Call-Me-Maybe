@@ -57,14 +57,14 @@ fclean: clean
 
 lint:
 	@echo " + Checking norme..."
-	@uv run python -m flake8 . --exclude=.venv,llm_sdk
+	@uv -n run python -m flake8 . --exclude=.venv,llm_sdk
 	@echo " + Checking type hint..."
-	@uv run python -m mypy src --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --explicit-package-bases
+	@uv -n run python -m mypy src --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --explicit-package-bases
 
 lint-strict:
 	@echo " + Checking norme..."
-	@uv run python -m flake8 . --exclude=.venv,llm_sdk
+	@uv -n run python -m flake8 . --exclude=.venv,llm_sdk
 	@echo " + Checking type hint..."
-	@uv run python -m mypy src --strict --explicit-package-bases
+	@uv -n run python -m mypy src --strict --explicit-package-bases
 
 .PHONY: install rehresh run debug bonus clean fclean lint lint-strict
